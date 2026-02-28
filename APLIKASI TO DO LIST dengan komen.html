@@ -1,0 +1,327 @@
+<!DOCTYPE html> <!-- Menandakan ini adalah dokumen HTML5 -->
+<html lang="id"> <!-- Tag pembuka html dengan atribut bahasa Indonesia -->
+<head> <!-- Bagian kepala dokumen untuk metadata -->
+    <meta charset="UTF-8"> <!-- Penetapan encoding karakter UTF-8 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Pengaturan viewport untuk responsif -->
+    <title>Aplikasi To-Do List Sederhana</title> <!-- Judul halaman yang muncul di tab browser -->
+    
+    <style> /* Tag pembuka untuk CSS internal */
+        /* Gaya dasar untuk seluruh halaman */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Jenis font yang digunakan */
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2); /* Latar belakang dengan gradien */
+            margin: 0; /* Menghapus margin default */
+            padding: 20px; /* Menambahkan ruang padding 20px */
+            min-height: 100vh; /* Tinggi minimum 100% viewport */
+            display: flex; /* Menggunakan flexbox untuk layout */
+            justify-content: center; /* Pusatkan secara horizontal */
+            align-items: center; /* Pusatkan secara vertikal */
+        }
+
+        /* Container utama yang membungkus seluruh aplikasi */
+        .container {
+            background-color: white; /* Latar belakang putih */
+            border-radius: 10px; /* Sudut membulat */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); /* Bayangan elemen */
+            width: 100%; /* Lebar 100% parent */
+            max-width: 500px; /* Lebar maksimum 500px */
+            padding: 25px; /* Ruang dalam 25px */
+        }
+
+        /* Judul aplikasi */
+        h1 {
+            text-align: center; /* Teks rata tengah */
+            color: #333; /* Warna teks */
+            margin-bottom: 20px; /* Jarak bawah 20px */
+        }
+
+        /* Form input untuk menambah tugas baru */
+        .input-container {
+            display: flex; /* Menggunakan flexbox */
+            margin-bottom: 20px; /* Jarak bawah 20px */
+        }
+
+        /* Input teks untuk mengetik tugas baru */
+        #taskInput {
+            flex: 1; /* Mengisi sisa ruang yang tersedia */
+            padding: 12px; /* Ruang dalam 12px */
+            border: 2px solid #ddd; /* Border abu-abu */
+            border-radius: 4px 0 0 4px; /* Sudut membulat kiri saja */
+            font-size: 16px; /* Ukuran font 16px */
+            outline: none; /* Menghilangkan outline default */
+        }
+
+        /* Perubahan tampilan saat input difokuskan */
+        #taskInput:focus {
+            border-color: #4CAF50; /* Ubah warna border jadi hijau */
+        }
+
+        /* Tombol untuk menambahkan tugas */
+        #addTaskBtn {
+            padding: 12px 20px; /* Ruang dalam 12px atas-bawah, 20px kiri-kanan */
+            background-color: #4CAF50; /* Warna hijau */
+            color: white; /* Warna teks putih */
+            border: none; /* Hapus border */
+            border-radius: 0 4px 4px 0; /* Sudut membulat kanan saja */
+            cursor: pointer; /* Ubah kursor jadi pointer */
+            font-size: 16px; /* Ukuran font 16px */
+            transition: background-color 0.3s; /* Transisi perubahan warna */
+        }
+
+        /* Perubahan tampilan saat tombol dihover */
+        #addTaskBtn:hover {
+            background-color: #45a049; /* Warna hijau lebih gelap */
+        }
+
+        /* Daftar tugas */
+        ul {
+            list-style-type: none; /* Menghilangkan bullet points */
+            padding: 0; /* Menghapus padding default */
+        }
+
+        /* Setiap item tugas */
+        li {
+            background-color: #f9f9f9; /* Latar belakang abu-abu sangat muda */
+            margin-bottom: 10px; /* Jarak bawah 10px */
+            padding: 15px; /* Ruang dalam 15px */
+            border-radius: 4px; /* Sudut membulat */
+            display: flex; /* Menggunakan flexbox */
+            justify-content: space-between; /* Sebar konten dengan jarak di antara */
+            align-items: center; /* Pusatkan vertikal */
+            border-left: 4px solid #4CAF50; /* Border kiri hijau */
+            transition: transform 0.2s; /* Transisi untuk efek transform */
+        }
+
+        /* Efek saat mengarahkan kursor ke item tugas */
+        li:hover {
+            transform: translateX(5px); /* Geser item 5px ke kanan */
+        }
+
+        /* Item tugas yang sudah selesai */
+        .completed {
+            text-decoration: line-through; /* Coret teks */
+            opacity: 0.7; /* Ubah opacity jadi 70% */
+            border-left-color: #999999; /* Ubah warna border kiri jadi abu-abu */
+        }
+
+        /* Container untuk tombol pada setiap item */
+        .task-buttons {
+            display: flex; /* Menggunakan flexbox */
+            gap: 5px; /* Jarak antar elemen 5px */
+        }
+
+        /* Tombol aksi (selesai dan hapus) */
+        .complete-btn, .delete-btn {
+            padding: 6px 12px; /* Ruang dalam 6px atas-bawah, 12px kiri-kanan */
+            border: none; /* Hapus border */
+            border-radius: 4px; /* Sudut membulat */
+            cursor: pointer; /* Ubah kursor jadi pointer */
+            font-size: 14px; /* Ukuran font 14px */
+        }
+
+        /* Tombol tandai selesai */
+        .complete-btn {
+            background-color: #2196F3; /* Warna biru */
+            color: white; /* Warna teks putih */
+        }
+
+        /* Perubahan tampilan saat tombol selesai dihover */
+        .complete-btn:hover {
+            background-color: #0b7dda; /* Warna biru lebih gelap */
+        }
+
+        /* Tombol hapus */
+        .delete-btn {
+            background-color: #f44336; /* Warna merah */
+            color: white; /* Warna teks putih */
+        }
+
+        /* Perubahan tampilan saat tombol hapus dihover */
+        .delete-btn:hover {
+            background-color: #d32f2f; /* Warna merah lebih gelap */
+        }
+
+        /* Pesan saat daftar tugas kosong */
+        .empty-message {
+            text-align: center; /* Teks rata tengah */
+            color: #888; /* Warna abu-abu */
+            font-style: italic; /* Gaya miring */
+            margin: 20px 0; /* Jarak atas-bawah 20px */
+        }
+    </style> <!-- Penutup tag style -->
+</head> <!-- Penutup tag head -->
+
+<body> <!-- Bagian body dokumen -->
+    <!-- Container utama aplikasi -->
+    <div class="container">
+        <!-- Judul aplikasi -->
+        <h1>Aplikasi To-Do List Saya</h1>
+        
+        <!-- Form untuk menambahkan tugas baru -->
+        <div class="input-container">
+            <!-- Input untuk mengetik tugas baru -->
+            <input type="text" id="taskInput" placeholder="Masukkan tugas baru...">
+            <!-- Tombol untuk menambahkan tugas -->
+            <button id="addTaskBtn">Tambah</button>
+        </div>
+        
+        <!-- Daftar tugas akan ditampilkan di sini -->
+        <ul id="taskList"></ul>
+    </div> <!-- Penutup container -->
+
+    <script> // Tag pembuka untuk JavaScript
+        // Mendapatkan elemen input dan tombol tambah dari DOM
+        const taskInput = document.getElementById('taskInput'); // Input untuk tugas baru
+        const addTaskBtn = document.getElementById('addTaskBtn'); // Tombol tambah
+        const taskList = document.getElementById('taskList'); // Daftar tugas
+        
+        // Array untuk menyimpan daftar tugas
+        let tasks = []; // Array kosong untuk menyimpan tugas
+        
+        // Fungsi untuk menambahkan tugas baru
+        function addTask() {
+            // Mengambil nilai dari input dan menghapus spasi di awal dan akhir
+            const taskText = taskInput.value.trim(); // Menghapus spasi berlebih
+            
+            // Jika input kosong, tidak melakukan apa-apa
+            if (taskText === '') 
+            return; // Keluar dari fungsi jika teks kosong
+            
+            // Menambahkan tugas baru ke array tasks
+            tasks.push({ tugasBaru: taskText, completed: false }); // Tambah objek tugasBaru ke array
+            //bentuknya objek karena ada key (tugasBaru) : value (completed)
+            
+            // Mengosongkan input setelah tugas ditambahkan
+            taskInput.value = ''; // Set nilai input menjadi string kosong
+            
+            // Memperbarui tampilan daftar tugas
+            renderTasks(); // Panggil fungsi untuk menampilkan tugas
+        }
+        
+        //fungsi toggle ini berfungsi mengubah kondisi true jadi false dan sebaliknya. Seperti saklar lampun ON OFF
+        //cara kerjanya ==>  mengambil nilai tasks[index].completed (di kanan sama dengan) dan mengubahnya menjadi nilai sebaliknya (true menjadi false, atau false menjadi true) menggunakan operator negasi (!) lalu memasukkan nilai tersebut kembali ke tasks[index].completed (di kiri sama dengan) lalu memanggil fungsi renderTasks() untuk memperbarui tampilan daftar tugas di halaman.
+        function toggleTaskCompletion(index) {
+            //index adalah posisi tugas dalam array tasks yang ingin diubah statusnya (selesai/belum selesai). index sebagai parameter jadi tidak perlu dideklarasikan ulang di dalam fungsi.
+            // Mengubah status completed tugas pada index tertentu
+            tasks[index].completed = !tasks[index].completed; 
+            
+            // Memperbarui tampilan daftar tugas
+            renderTasks(); // Panggil fungsi untuk menampilkan tugas
+        }
+        
+        // Fungsi untuk menghapus tugas
+        function deleteTask(index) {
+            // Menghapus 1 tugas dari array tasks mulai dari index yang ditentukan
+            tasks.splice(index, 1); // Hapus 1 elemen di posisi index
+            
+            // Memperbarui tampilan daftar tugas
+            renderTasks(); // Panggil fungsi untuk menampilkan tugas
+        }
+        
+        // Fungsi untuk menampilkan/memperbarui daftar tugas di halaman
+        function renderTasks() {
+            // Mengosongkan daftar tugas yang lama sebelum menampilkan yang baru
+            taskList.innerHTML = ''; // Kosongkan elemen taskList
+            
+            // Jika tidak ada tugas (task.length kosong), maka  tampilkan pesan
+            if (tasks.length === 0) { // Jika array tasks kosong
+                taskList.innerHTML = '<div class="empty-message">Tidak ada tugas. Yuk tambahkan tugas baru!</div>'; // Tampilkan pesan
+                return; // Keluar dari fungsi
+            }
+            
+            
+
+                //foreach untuk mengakses index dan nilai array
+                // const colors = ['red', 'green', 'blue'];
+                // colors.forEach((color, index) => {
+                // console.log(`Warna ke-${index}: ${color}`);
+                // });
+                //sintaks di bawah menggunakan rumusan di atas untuk mengakses setiap elemen dalam array tasks. Setiap elemen (objek tugas) diakses melalui parameter task, dan index dari elemen tersebut diakses melalui parameter index. Ini memungkinkan kita untuk membuat elemen HTML untuk setiap tugas dan menambahkan fungsionalitas seperti menandai selesai atau menghapus tugas berdasarkan index-nya dalam array.
+
+            //jika tasks tidak kosong, lakukan loop ini
+            //Loop melalui setiap tugas dan buat elemen untuk ditampilkan
+            tasks.forEach((task, index) => { // Untuk setiap tugas dalam array
+                // Membuat elemen li (list item) untuk setiap tugas
+                const li = document.createElement('li'); // Buat elemen li baru
+                
+                //memberikan css completed ke li agar ada gaya khusus jika tugas sudah selesai
+                if (task.completed) { 
+                    li.classList.add('completed'); //memasukkan class completed ke dalam li. Class completed di CSS berfungsi untuk memberikan gaya khusus pada tugas yang sudah selesai, seperti mencoret teks dan mengubah warna border kiri.
+                }
+                
+                // Menambahkan teks tugasBaru ke dalam elemen li
+                li.textContent = task.tugasBaru; // Set teks li menjadi teks tugasBaru
+                
+                // Membuat container untuk tombol aksi
+                const buttonContainer = document.createElement('div'); // Buat div untuk tombol
+                buttonContainer.className = 'task-buttons'; // Tambahkan css class task-buttons ke buttonContainer
+                
+
+                //PENJELASAN SINTAK DI BAWAH INI
+                // sintaks ini sedang membuat tombol. Tombol ini khusus digunakan untuk mengubah status suatu tugas, apakah sudah selesai atau belum.
+                // const completeButton = document.createElement('button');
+                // Fungsinya: Seperti memerintahkan browser, "Buatkan saya sebuah tombol HTML baru dan simpan dengan nama completeButton."
+
+                // completeButton.textContent = task.completed ? 'Batal' : 'Selesai';
+                // Fungsinya: Memutuskan teks apa yang akan ditampilkan di tombol tersebut. Tombol completeButton berfungsi menciptakan kondisi kebalikan task.completed
+                // Analoginya: Seperti menulis label pada tombol. Jika tugas sudah selesai (task.completed = selesai), tombolnya berfungsi untuk "membatalkan" status selesai. Jika belum selesai, tombolnya untuk "menandai selesai". 
+
+                // completeButton.className = 'complete-btn';
+                // Fungsinya: Memberikan nama kelas (complete-btn) kepada tombol ini.
+
+                // completeButton.addEventListener('click', () => toggleTaskCompletion(index));
+                // Fungsinya: Ini adalah inti dari tombolnya. Kode ini memasang "pendengar" atau "sensor" pada tombol.
+                // 'click' artinya ia "mendengarkan" event atau kejadian yaitu saat tombol ini diklik oleh mouse.
+                // Ketika tombol itu diklik, ia akan memanggil dan menjalankan fungsi toggleTaskCompletion(index).
+                // index adalah nomor urut tugas yang memberitahu fungsi tersebut, tugas mana yang harus diubah statusnya.
+
+
+                // Membuat tombol untuk menandai tugas selesai atau belum selesai
+                const completeButton = document.createElement('button'); // Buat tombol selesai
+                completeButton.textContent = task.completed ? 'Batal' : 'Selesai'; // Set teks tombol
+                completeButton.className = 'complete-btn'; // Tambahkan css class complete-btn untuk styling
+                // Menambahkan event listener untuk tombol selesai
+                completeButton.addEventListener('click', () => toggleTaskCompletion(index)); // Panggil fungsi saat diklik
+                
+                // Membuat tombol untuk menghapus tugas
+                const deleteButton = document.createElement('button'); // membuat tombol
+                deleteButton.textContent = 'Hapus'; //memberi tulisan "hapus" pada tombol
+                deleteButton.className = 'delete-btn'; //memberi css class "delete-btn" untuk styling tombol
+                // Menambahkan event listener untuk tombol hapus
+                deleteButton.addEventListener('click', () => deleteTask(index)); // Panggil fungsi deleteTask sesuai index saat diklik
+                
+
+                //tidak bisa memasukkan completeButton dan deleteButton langsung ke li, karena jika langsung dimasukkan ke li, tombol-tombol tersebut akan berada di luar container khusus untuk tombol (buttonContainer) yang sudah dibuat sebelumnya. Container ini memiliki class task-buttons yang memberikan gaya khusus pada tombol-tombol tersebut, seperti jarak antar tombol dan tata letak yang rapi.
+                //Dengan memasukkan tombol-tombol tersebut ke dalam buttonContainer terlebih dahulu, kita memastikan bahwa tombol-tombol tersebut akan mendapatkan gaya yang sesuai dari class task-buttons. Setelah itu, barulah buttonContainer yang sudah berisi tombol-tombol tersebut dimasukkan ke dalam elemen li. Ini membantu menjaga struktur HTML tetap rapi dan memastikan bahwa tombol-tombol tersebut tampil dengan benar di dalam setiap item tugas.
+                // Tombol (completeButton) → Wadah Tombol (buttonContainer) → Kotak Tugas (li) → Papan Tugas (taskList)
+                buttonContainer.appendChild(completeButton); // Tambahkan tombol selesai ke container
+                buttonContainer.appendChild(deleteButton); // Tambahkan tombol hapus ke container
+                
+                // Menambahkan container tombol ke elemen li
+                li.appendChild(buttonContainer); // Tambahkan container tombol ke li
+                
+                // Menambahkan elemen li ke daftar tugas
+                taskList.appendChild(li); // Tambahkan li ke taskList
+            });
+        }
+        
+        // Menambahkan event listener untuk tombol tambah
+        //bagian ini jangan diletakkan di addTask karena fungsi addtask belum selesai didefinisikan
+        //jika sudah selesai didefinisikan, maka fungsi addTask sudah bisa dipanggil. dipanggil di sini maksudnya adalah ketika tombol diklik, maka fungsi addTask akan dijalankan.
+        addTaskBtn.addEventListener('click', addTask); // Panggil fungsi addTask saat tombol diklik
+        
+        // Menambahkan event listener untuk menekan Enter pada input
+        //fungsi taskInput juga sama dengan fungsi addTask. Fungsi taskInput sudah selesai didefinisikan, sehingga bisa langsung dipanggil di sini.
+        taskInput.addEventListener('keypress', function(e) { // Saat tombol ditekan di input
+            // Jika tombol yang ditekan adalah Enter (kode 13)
+            if (e.key === 'Enter') { // Jika tombol yang ditekan adalah Enter
+                addTask(); // Panggil fungsi addTask
+            }
+        });
+        
+        // Menampilkan daftar tugas saat halaman pertama kali dimuat
+        renderTasks(); // Panggil fungsi untuk menampilkan tugas
+
+    </script> <!-- Penutup tag script -->
+</body> <!-- Penutup tag body -->
+</html> <!-- Penutup tag html -->
